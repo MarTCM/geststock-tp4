@@ -1,0 +1,119 @@
+### 1. Liste des catégories (200, 3 catégories triées : Informatique, Mobilier, Papeterie)
+GET http://localhost:8080/api/categories
+Accept: application/json
+
+### 2. Liste des produits (200, 8 produits triés par nom)
+GET http://localhost:8080/api/produits
+Accept: application/json
+
+### 3. Recherche par nom (200, un seul produit : Clavier mécanique)
+GET http://localhost:8080/api/produits?nom=cla
+Accept: application/json
+
+### 4. Filtre par catégorie (200, uniquement les produits de Papeterie)
+GET http://localhost:8080/api/produits?categorieId=2
+Accept: application/json
+
+### 5. Stock faible (200, 3 produits : agrafeuse (2), souris (3), bureau (5))
+GET http://localhost:8080/api/produits/stock-faible?seuil=5
+Accept: application/json
+
+### 6. Lecture par identifiant (200, Clavier mécanique avec sa catégorie)
+GET http://localhost:8080/api/produits/1
+Accept: application/json
+
+### 7. Création d'un produit (201, en-tête Location, id attribué)
+POST http://localhost:8080/api/produits
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reference": "inf-009",
+  "nom": "Clavier sans fil",
+  "description": "Clavier compact Bluetooth",
+  "prix": 32.50,
+  "quantite": 40,
+  "categorieId": 1
+}
+
+> {% client.global.set("produitId", response.body.id); %}
+
+### 8. Modification (200, nouvelles valeurs)
+PUT http://localhost:8080/api/produits/{{produitId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reference": "inf-009",
+  "nom": "Clavier sans fil Pro",
+  "description": "Clavier compact Bluetooth rétroéclairé",
+  "prix": 39.90,
+  "quantite": 45,
+  "categorieId": 1
+}
+
+### 9. Ajustement du stock (200, quantité = 55)
+PATCH http://localhost:8080/api/produits/{{produitId}}/stock
+Content-Type: application/json
+Accept: application/json
+
+{
+  "quantite": 55
+}
+
+### 10. Suppression (204, corps vide)
+DELETE http://localhost:8080/api/produits/{{produitId}}
+
+### 11. Relecture après suppression (404)
+GET http://localhost:8080/api/produits/{{produitId}}
+Accept: application/json
+
+### 12. Produit inexistant (404 au format ErrorResponse)
+GET http://localhost:8080/api/produits/9999
+Accept: application/json
+
+### 13. Données invalides (400 avec liste details)
+POST http://localhost:8080/api/produits
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reference": "A",
+  "nom": "",
+  "prix": -3,
+  "quantite": -1
+}
+
+### 14. Référence en double (409)
+POST http://localhost:8080/api/produits
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reference": "INF-001",
+  "nom": "Doublon clavier",
+  "prix": 20.00,
+  "quantite": 5,
+  "categorieId": 1
+}
+
+### 15. Catégorie inconnue (404 « Catégorie introuvable »)
+POST http://localhost:8080/api/produits
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reference": "INF-099",
+  "nom": "Produit test",
+  "prix": 10.00,
+  "quantite": 5,
+  "categorieId": 99
+}
+
+### 16. Suppression d'une catégorie non vide (409)
+DELETE http://localhost:8080/api/categories/1
+Accept: application/json
+
+### 17. Identifiant invalide (400)
+GET http://localhost:8080/api/produits/abc
+Accept: application/json
